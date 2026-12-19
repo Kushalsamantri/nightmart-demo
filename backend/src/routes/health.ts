@@ -12,10 +12,19 @@ interface ComponentCheck {
   details?: string;
 }
 
+const TABLES: Record<string, string> = {
+  products: "products",
+  auth: "users",
+  cart: "carts",
+  checkout: "orders"
+};
+
 function checkTable(component: string, tableName: string): ComponentCheck {
   const start = Date.now();
   try {
-    db.prepare(`SELECT 1 AS ok FROM ${tableName} LIMIT 1`).get();
+    const table = TABLES[tableName];
+    if (!table) throw new Error("Invalid table");
+    db.prepare(`SELECT 1 AS ok FROM ${table} LIMIT 1`).get();
     return {
       component,
       status: "healthy",
@@ -55,9 +64,9 @@ function runAllChecks(): ComponentCheck[] {
     { component: "backend", status: "healthy", latencyMs: 0 },
     checkDatabase(),
     checkTable("products", "products"),
-    checkTable("auth", "users"),
-    checkTable("cart", "carts"),
-    checkTable("checkout", "orders")
+    checkTable("auth", "auth"),
+    checkTable("cart", "cart"),
+    checkTable("checkout", "checkout")
   ];
 }
 

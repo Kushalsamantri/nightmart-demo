@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 400" role="img" aria-label="Mechanical Keyboard">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="45%" r="60%">
+      <stop offset="0%" stop-color="#2e2d45"/>
+      <stop offset="100%" stop-color="#14141c"/>
+    </radialGradient>
+  </defs>
+  <rect width="600" height="400" fill="url(#bg)"/>
+  <circle cx="300" cy="195" r="130" fill="none" stroke="#b7ff63" stroke-opacity="0.14" stroke-width="1.5"/>
+  <rect x="130" y="132" width="340" height="130" rx="16" fill="#1d1d29" stroke="#f3f1f7" stroke-width="4"/>
+  <rect x="150" y="152" width="26" height="22" rx="4" fill="#b7ff63"/>
+  <rect x="184" y="152" width="26" height="22" rx="4" fill="#2e2d40"/>
+  <rect x="218" y="152" width="26" height="22" rx="4" fill="#2e2d40"/>
+  <rect x="252" y="152" width="26" height="22" rx="4" fill="#2e2d40"/>
+  <rect x="286" y="152" width="26" height="22" rx="4" fill="#2e2d40"/>
+  <rect x="320" y="152" width="26" height="22" rx="4" fill="#2e2d40"/>
+  <rect x="354" y="152" width="26" height="22" rx="4" fill="#2e2d40"/>
+  <rect x="388" y="152" width="62" height="22" rx="4" fill="#2e2d40"/>
+  <rect x="150" y="184" width="44" height="22" rx="4" fill="#2e2d40"/>
+  <rect x="202" y="184" width="26" height="22" rx="4" fill="#2e2d40"/>
+  <rect x="236" y="184" width="26" height="22" rx="4" fill="#2e2d40"/>
+  <rect x="270" y="184" width="26" height="22" rx="4" fill="#2e2d40"/>
+  <rect x="304" y="184" width="26" height="22" rx="4" fill="#2e2d40"/>
+  <rect x="338" y="184" width="26" height="22" rx="4" fill="#2e2d40"/>
+  <rect x="372" y="184" width="78" height="22" rx="4" fill="#b7ff63"/>
+  <rect x="150" y="216" width="54" height="22" rx="4" fill="#2e2d40"/>
+  <rect x="212" y="216" width="168" height="22" rx="4" fill="#b7ff63" fill-opacity="0.85"/>
+  <rect x="388" y="216" width="62" height="22" rx="4" fill="#2e2d40"/>
+  <text x="300" y="348" text-anchor="middle" fill="#a7a5b2" font-family="system-ui, sans-serif" font-size="14" font-weight="700" letter-spacing="3">MECHANICAL KEYBOARD</text>
+</svg>

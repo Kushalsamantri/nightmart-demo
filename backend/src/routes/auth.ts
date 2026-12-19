@@ -45,17 +45,16 @@ function createSession(userId: number): { token: string; expiresAt: string } {
 authRouter.post("/register", (req: Request, res: Response) => {
   const input = registerSchema.parse(req.body);
 
-  const existing = db
-    .prepare("SELECT id FROM users WHERE email = ?")
-    .get(input.email) as { id: number } | undefined;
-
-  if (existing) {
-    throw new AppError(409, "EMAIL_EXISTS", "An account with this email already exists.");
-  }
-
-  const passwordHash = hashPassword(input.password);
-
   const registerTx = db.transaction(() => {
+    const existing = db
+      .prepare("SELECT id FROM users WHERE email = ?")
+      .get(input.email) as { id: number } | undefined;
+
+    if (existing) {
+      throw new AppError(409, "EMAIL_EXISTS", "An account with this email already exists.");
+    }
+
+    const passwordHash = hashPassword(input.password);
     const info = db
       .prepare(
         `

@@ -1,57 +1,13 @@
-
 import { db, initializeDatabase, closeDatabase } from "./database.js";
 import { logger } from "../logger.js";
+import { seedProducts } from "./seedData.js";
+import { hashPassword } from "../utils/security.js";
 
-const products = [
-  {
-    name: "Wireless Headphones",
-    description: "Premium wireless headphones with noise cancellation.",
-    category: "Electronics",
-    price: 2999,
-    stock: 40,
-    image_url: "https://placehold.co/600x400?text=Headphones"
-  },
-  {
-    name: "Smart Watch",
-    description: "Modern smartwatch with health and fitness tracking.",
-    category: "Electronics",
-    price: 4499,
-    stock: 30,
-    image_url: "https://placehold.co/600x400?text=Smartwatch"
-  },
-  {
-    name: "Laptop Backpack",
-    description: "Water-resistant backpack with laptop compartment.",
-    category: "Accessories",
-    price: 1499,
-    stock: 50,
-    image_url: "https://placehold.co/600x400?text=Backpack"
-  },
-  {
-    name: "Mechanical Keyboard",
-    description: "RGB mechanical keyboard for productivity and gaming.",
-    category: "Electronics",
-    price: 3499,
-    stock: 25,
-    image_url: "https://placehold.co/600x400?text=Keyboard"
-  },
-  {
-    name: "Running Shoes",
-    description: "Lightweight running shoes with cushioned soles.",
-    category: "Fashion",
-    price: 2499,
-    stock: 35,
-    image_url: "https://placehold.co/600x400?text=Shoes"
-  },
-  {
-    name: "Travel Water Bottle",
-    description: "Reusable stainless steel insulated water bottle.",
-    category: "Lifestyle",
-    price: 699,
-    stock: 100,
-    image_url: "https://placehold.co/600x400?text=Bottle"
-  }
-];
+const DEMO_USER = {
+  name: "Demo Customer",
+  email: "demo@example.com",
+  password: process.env.DEMO_USER_PASSWORD || "NightMartDemo123!"
+};
 
 function seedDatabase(): void {
   initializeDatabase();
@@ -74,26 +30,32 @@ function seedDatabase(): void {
       `);
     }
 
-    const insert = db.prepare(`
-      INSERT INTO products (
-        name, description, category, price, stock, image_url
-      )
-      VALUES (
-        @name, @description, @category, @price, @stock, @image_url
-      )
-      ON CONFLICT(name) DO NOTHING
-    `);
+    seedProducts(db);
 
-    for (const product of products) {
-      insert.run(product);
+    const existingDemo = db
+      .prepare("SELECT id FROM users WHERE email = ?")
+      .get(DEMO_USER.email) as { id: number } | undefined;
+
+    if (!existingDemo) {
+      const info = db
+        .prepare(
+          `
+          INSERT INTO users (name, email, password_hash, role)
+          VALUES (?, ?, ?, 'customer')
+          `
+        )
+        .run(DEMO_USER.name, DEMO_USER.email, hashPassword(DEMO_USER.password));
+
+      const userId = Number(info.lastInsertRowid);
+      db.prepare("INSERT INTO carts (user_id) VALUES (?)").run(userId);
     }
   });
 
   seed();
 
-  const count = db.prepare(
-    "SELECT COUNT(*) AS total FROM products"
-  ).get() as { total: number };
+  const count = db
+    .prepare("SELECT COUNT(*) AS total FROM products")
+    .get() as { total: number };
 
   logger.info("database.seed.completed", {
     reset,

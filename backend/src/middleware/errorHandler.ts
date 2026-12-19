@@ -45,6 +45,17 @@ export function errorHandler(
     return;
   }
 
+  if (err instanceof SyntaxError && (err as any).status === 400 && 'body' in err) {
+    res.status(400).json({
+      error: {
+        code: "INVALID_JSON",
+        message: "Malformed JSON."
+      },
+      requestId: req.requestId
+    });
+    return;
+  }
+
   if (err instanceof ZodError) {
     const details = err.issues.map((issue) => ({
       path: issue.path.join("."),

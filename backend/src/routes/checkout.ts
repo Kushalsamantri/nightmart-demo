@@ -255,32 +255,48 @@ checkoutRouter.get("/orders", (req: Request, res: Response) => {
   const orders = db
     .prepare(
       `
-      SELECT id, user_id, total, status, created_at, updated_at
-      FROM orders
-      WHERE user_id = ?
-      ORDER BY id DESC
+      SELECT 
+        o.id, o.user_id, o.total, o.status, o.created_at, o.updated_at,
+        oi.id AS oi_id, oi.order_id AS oi_order_id, oi.product_id, oi.product_name, oi.quantity, oi.unit_price
+      FROM orders o
+      LEFT JOIN order_items oi ON o.id = oi.order_id
+      WHERE o.user_id = ?
+      ORDER BY o.id DESC, oi.id ASC
       `
     )
-    .all(userId) as OrderRow[];
+    .all(userId) as Array<OrderRow & { oi_id: number; oi_order_id: number; product_id: number; product_name: string; quantity: number; unit_price: number }>;
 
-  const result: OrderWithItems[] = orders.map((order) => {
-    const items = db
-      .prepare(
-        `
-        SELECT id, order_id, product_id, product_name, quantity, unit_price
-        FROM order_items
-        WHERE order_id = ?
-        ORDER BY id ASC
-        `
-      )
-      .all(order.id) as OrderItemRow[];
+  const ordersMap = new Map<number, OrderWithItems>();
 
-    return { ...order, items };
-  });
+  for (const row of orders) {
+    let order = ordersMap.get(row.id);
+    if (!order) {
+      order = {
+        id: row.id,
+        user_id: row.user_id,
+        total: row.total,
+        status: row.status,
+        created_at: row.created_at,
+        updated_at: row.updated_at,
+        items: []
+      };
+      ordersMap.set(row.id, order);
+    }
+    if (row.oi_id) {
+      order.items.push({
+        id: row.oi_id,
+        order_id: row.oi_order_id,
+        product_id: row.product_id,
+        product_name: row.product_name,
+        quantity: row.quantity,
+        unit_price: row.unit_price
+      });
+    }
+  }
 
   res.status(200).json({
-    orders: result,
-    total: result.length,
+    orders: Array.from(ordersMap.values()),
+    total: ordersMap.size,
     requestId: req.requestId
   });
 });

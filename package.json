@@ -1,8 +1,8 @@
-
 {
   "name": "nightmart-demo",
   "version": "1.0.0",
   "private": true,
+  "type": "module",
   "description": "Controlled e-commerce target application for WeMakeDevs Night Shift 2026",
   "engines": {
     "node": ">=22.18.0"
@@ -11,13 +11,18 @@
     "install:root": "npm install",
     "install:backend": "npm --prefix backend install",
     "install:frontend": "npm --prefix frontend install",
+    "install:all": "npm install && npm --prefix backend install && npm --prefix frontend install",
     "dev:backend": "npm --prefix backend run dev",
     "dev:frontend": "npm --prefix frontend run dev",
     "build:backend": "npm --prefix backend run build",
     "build:frontend": "npm --prefix frontend run build",
+    "build": "npm run build:backend && npm run build:frontend",
+    "lint": "npm --prefix frontend run lint",
     "seed": "npm --prefix backend run seed",
     "reset": "npm --prefix backend run reset",
+    "reset:e2e": "node scripts/reset-e2e.mjs",
     "test:unit": "vitest run",
+    "test:coverage": "vitest run --coverage",
     "test:e2e": "playwright test",
     "test:e2e:chromium": "playwright test --project=chromium",
     "test:e2e:firefox": "playwright test --project=firefox",

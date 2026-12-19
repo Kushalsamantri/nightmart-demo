@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 400" role="img" aria-label="Running Shoes">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="45%" r="60%">
+      <stop offset="0%" stop-color="#2e2d45"/>
+      <stop offset="100%" stop-color="#14141c"/>
+    </radialGradient>
+  </defs>
+  <rect width="600" height="400" fill="url(#bg)"/>
+  <circle cx="300" cy="195" r="130" fill="none" stroke="#b7ff63" stroke-opacity="0.14" stroke-width="1.5"/>
+  <path d="M160 226 L186 154 L238 176 L286 156 L328 194 L424 214 Q452 222 448 246 L160 246 Q146 246 160 226 Z" fill="#20202e" stroke="#f3f1f7" stroke-width="4" stroke-linejoin="round"/>
+  <path d="M150 246 L450 246 Q456 266 436 270 L166 270 Q144 268 150 246 Z" fill="#b7ff63"/>
+  <line x1="258" y1="168" x2="278" y2="178" stroke="#b7ff63" stroke-width="4" stroke-linecap="round"/>
+  <line x1="278" y1="176" x2="298" y2="188" stroke="#b7ff63" stroke-width="4" stroke-linecap="round"/>
+  <path d="M210 222 Q290 212 372 228" fill="none" stroke="#b7ff63" stroke-width="4" stroke-linecap="round"/>
+  <text x="300" y="348" text-anchor="middle" fill="#a7a5b2" font-family="system-ui, sans-serif" font-size="14" font-weight="700" letter-spacing="3">RUNNING SHOES</text>
+</svg>

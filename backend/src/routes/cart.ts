@@ -86,48 +86,50 @@ cartRouter.post("/items", (req: Request, res: Response) => {
   const input = addItemSchema.parse(req.body);
   const userId = req.auth!.user.id;
 
-  const product = db
-    .prepare(
-      "SELECT id, name, stock, active FROM products WHERE id = ? AND active = 1"
-    )
-    .get(input.productId) as Pick<ProductRow, "id" | "name" | "stock" | "active"> | undefined;
+  const cart = db.transaction(() => {
+    const product = db
+      .prepare(
+        "SELECT id, name, stock, active FROM products WHERE id = ? AND active = 1"
+      )
+      .get(input.productId) as Pick<ProductRow, "id" | "name" | "stock" | "active"> | undefined;
 
-  if (!product) {
-    throw new AppError(404, "PRODUCT_NOT_FOUND", `Product ${input.productId} not found.`);
-  }
+    if (!product) {
+      throw new AppError(404, "PRODUCT_NOT_FOUND", `Product ${input.productId} not found.`);
+    }
 
-  const cartId = getOrCreateCartId(userId);
+    const cartId = getOrCreateCartId(userId);
 
-  const existing = db
-    .prepare(
-      "SELECT id, quantity FROM cart_items WHERE cart_id = ? AND product_id = ?"
-    )
-    .get(cartId, product.id) as { id: number; quantity: number } | undefined;
+    const existing = db
+      .prepare(
+        "SELECT id, quantity FROM cart_items WHERE cart_id = ? AND product_id = ?"
+      )
+      .get(cartId, product.id) as { id: number; quantity: number } | undefined;
 
-  const newQuantity = (existing?.quantity ?? 0) + input.quantity;
-  if (newQuantity > product.stock) {
-    throw new AppError(
-      409,
-      "INSUFFICIENT_STOCK",
-      `Only ${product.stock} unit(s) available for ${product.name}.`
-    );
-  }
+    const newQuantity = (existing?.quantity ?? 0) + input.quantity;
+    if (newQuantity > product.stock) {
+      throw new AppError(
+        409,
+        "INSUFFICIENT_STOCK",
+        `Only ${product.stock} unit(s) available for ${product.name}.`
+      );
+    }
 
-  if (existing) {
+    if (existing) {
+      db.prepare(
+        "UPDATE cart_items SET quantity = ? WHERE id = ?"
+      ).run(newQuantity, existing.id);
+    } else {
+      db.prepare(
+        "INSERT INTO cart_items (cart_id, product_id, quantity) VALUES (?, ?, ?)"
+      ).run(cartId, product.id, newQuantity);
+    }
+
     db.prepare(
-      "UPDATE cart_items SET quantity = ? WHERE id = ?"
-    ).run(newQuantity, existing.id);
-  } else {
-    db.prepare(
-      "INSERT INTO cart_items (cart_id, product_id, quantity) VALUES (?, ?, ?)"
-    ).run(cartId, product.id, newQuantity);
-  }
+      "UPDATE carts SET updated_at = CURRENT_TIMESTAMP WHERE id = ?"
+    ).run(cartId);
 
-  db.prepare(
-    "UPDATE carts SET updated_at = CURRENT_TIMESTAMP WHERE id = ?"
-  ).run(cartId);
-
-  const cart = buildCartResponse(userId);
+    return buildCartResponse(userId);
+  })();
   res.status(200).json({ ...cart, requestId: req.requestId });
 });
 

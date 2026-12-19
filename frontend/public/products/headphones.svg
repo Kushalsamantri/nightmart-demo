@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 400" role="img" aria-label="Wireless Headphones">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="45%" r="60%">
+      <stop offset="0%" stop-color="#2e2d45"/>
+      <stop offset="100%" stop-color="#14141c"/>
+    </radialGradient>
+  </defs>
+  <rect width="600" height="400" fill="url(#bg)"/>
+  <circle cx="300" cy="195" r="130" fill="none" stroke="#b7ff63" stroke-opacity="0.14" stroke-width="1.5"/>
+  <path d="M210 215 C210 120 390 120 390 215" fill="none" stroke="#f3f1f7" stroke-width="18" stroke-linecap="round"/>
+  <rect x="182" y="195" width="44" height="92" rx="18" fill="#1e1e2b" stroke="#b7ff63" stroke-width="4"/>
+  <rect x="374" y="195" width="44" height="92" rx="18" fill="#1e1e2b" stroke="#b7ff63" stroke-width="4"/>
+  <rect x="220" y="208" width="14" height="66" rx="7" fill="#b7ff63"/>
+  <rect x="366" y="208" width="14" height="66" rx="7" fill="#b7ff63"/>
+  <text x="300" y="348" text-anchor="middle" fill="#a7a5b2" font-family="system-ui, sans-serif" font-size="14" font-weight="700" letter-spacing="3">WIRELESS HEADPHONES</text>
+</svg>

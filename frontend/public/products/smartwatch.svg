@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 400" role="img" aria-label="Smart Watch">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="45%" r="60%">
+      <stop offset="0%" stop-color="#2e2d45"/>
+      <stop offset="100%" stop-color="#14141c"/>
+    </radialGradient>
+  </defs>
+  <rect width="600" height="400" fill="url(#bg)"/>
+  <circle cx="300" cy="195" r="130" fill="none" stroke="#b7ff63" stroke-opacity="0.14" stroke-width="1.5"/>
+  <rect x="266" y="68" width="68" height="254" rx="18" fill="#272736" stroke="#ffffff22" stroke-width="2"/>
+  <rect x="242" y="128" width="116" height="134" rx="30" fill="#1a1a25" stroke="#b7ff63" stroke-width="4"/>
+  <rect x="358" y="168" width="10" height="28" rx="4" fill="#b7ff63"/>
+  <circle cx="300" cy="195" r="38" fill="none" stroke="#b7ff63" stroke-width="5" stroke-dasharray="175 70" stroke-linecap="round"/>
+  <polyline points="274,196 289,196 296,178 306,212 314,196 326,196" fill="none" stroke="#f3f1f7" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="300" y="362" text-anchor="middle" fill="#a7a5b2" font-family="system-ui, sans-serif" font-size="14" font-weight="700" letter-spacing="3">SMART WATCH</text>
+</svg>
