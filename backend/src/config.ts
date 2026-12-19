@@ -36,10 +36,37 @@ const envSchema = z.object({
   CORS_ORIGIN: z.string()
     .default("http://localhost:5173"),
 
-  SESSION_SECRET: z.string().min(32)
+  SESSION_SECRET: z.string().min(32),
+
+    ENABLE_CHECKOUT_FAILURE_SIMULATION: z
+    .enum(["true", "false"])
+    .default("false")
+    .transform((value) => value === "true"),
+
+    CHECKOUT_SIMULATION_TOKEN: z.string().optional()
+  
 });
 
 const result = envSchema.safeParse(process.env);
+if (
+  result.success &&
+  result.data.ENABLE_CHECKOUT_FAILURE_SIMULATION &&
+  result.data.NODE_ENV !== "test"
+) {
+  throw new Error(
+    "Checkout failure simulation is only allowed in test mode."
+  );
+}
+
+if (
+  result.success &&
+  result.data.ENABLE_CHECKOUT_FAILURE_SIMULATION &&
+  !result.data.CHECKOUT_SIMULATION_TOKEN
+) {
+  throw new Error(
+    "CHECKOUT_SIMULATION_TOKEN is required when simulation is enabled."
+  );
+}
 
 if (!result.success) {
   console.error("Invalid environment configuration:");
@@ -61,3 +88,4 @@ export const config = Object.freeze({
 });
 
 export type AppConfig = typeof config;
+

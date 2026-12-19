@@ -1,10 +1,17 @@
+
 import { Router, type Request, type Response } from "express";
 import { z } from "zod";
+import { timingSafeEqual } from "node:crypto";
+import { config } from "../config.js";
 import { db } from "../db/database.js";
 import { logger } from "../logger.js";
 import { requireAuth } from "../middleware/auth.js";
 import { AppError } from "../middleware/errorHandler.js";
-import type { OrderItemRow, OrderRow, OrderWithItems } from "../types/index.js";
+import type {
+  OrderItemRow,
+  OrderRow,
+  OrderWithItems
+} from "../types/index.js";
 
 export const checkoutRouter = Router();
 
@@ -14,7 +21,10 @@ const orderIdSchema = z.object({
   id: z.coerce.number().int().positive()
 });
 
-function loadOrderWithItems(orderId: number, userId: number): OrderWithItems | null {
+function loadOrderWithItems(
+  orderId: number,
+  userId: number
+): OrderWithItems | null {
   const order = db
     .prepare(
       `
@@ -46,6 +56,56 @@ function loadOrderWithItems(orderId: number, userId: number): OrderWithItems | n
 checkoutRouter.post("/", (req: Request, res: Response) => {
   const userId = req.auth!.user.id;
 
+  // TEST-ONLY CHECKOUT FAILURE SIMULATION
+  const simulateFailure =
+    req.header("x-nightmart-simulate-checkout-failure") === "true";
+
+  if (simulateFailure) {
+    if (
+      config.NODE_ENV !== "test" ||
+      !config.ENABLE_CHECKOUT_FAILURE_SIMULATION ||
+      !config.CHECKOUT_SIMULATION_TOKEN
+    ) {
+      throw new AppError(
+        403,
+        "SIMULATION_NOT_ALLOWED",
+        "Checkout failure simulation is disabled."
+      );
+    }
+
+    const suppliedToken =
+      req.header("x-nightmart-simulation-token") ?? "";
+
+    const expectedToken = config.CHECKOUT_SIMULATION_TOKEN;
+
+    const suppliedBuffer = Buffer.from(suppliedToken);
+    const expectedBuffer = Buffer.from(expectedToken);
+
+    const authorized =
+      suppliedBuffer.length === expectedBuffer.length &&
+      timingSafeEqual(suppliedBuffer, expectedBuffer);
+
+    if (!authorized) {
+      throw new AppError(
+        403,
+        "SIMULATION_UNAUTHORIZED",
+        "Invalid checkout simulation token."
+      );
+    }
+
+    logger.warn("checkout.failure_simulated", {
+      requestId: req.requestId,
+      userId
+    });
+
+    throw new AppError(
+      503,
+      "CHECKOUT_SIMULATED_FAILURE",
+      "Simulated checkout failure for automated testing."
+    );
+  }
+
+  // NORMAL CHECKOUT TRANSACTION
   const checkoutTx = db.transaction((): OrderWithItems => {
     const cart = db
       .prepare("SELECT id FROM carts WHERE user_id = ?")
@@ -72,13 +132,13 @@ checkoutRouter.post("/", (req: Request, res: Response) => {
         `
       )
       .all(cart.id) as Array<{
-      product_id: number;
-      quantity: number;
-      name: string;
-      price: number;
-      stock: number;
-      active: number;
-    }>;
+        product_id: number;
+        quantity: number;
+        name: string;
+        price: number;
+        stock: number;
+        active: number;
+      }>;
 
     if (cartItems.length === 0) {
       throw new AppError(400, "EMPTY_CART", "Shopping cart is empty.");
@@ -92,6 +152,7 @@ checkoutRouter.post("/", (req: Request, res: Response) => {
           `${item.name} is no longer available.`
         );
       }
+
       if (item.quantity > item.stock) {
         throw new AppError(
           409,
@@ -148,15 +209,23 @@ checkoutRouter.post("/", (req: Request, res: Response) => {
         );
       }
 
-      insertItem.run(orderId, item.product_id, item.name, item.quantity, item.price);
+      insertItem.run(
+        orderId,
+        item.product_id,
+        item.name,
+        item.quantity,
+        item.price
+      );
     }
 
     db.prepare("DELETE FROM cart_items WHERE cart_id = ?").run(cart.id);
+
     db.prepare(
       "UPDATE carts SET updated_at = CURRENT_TIMESTAMP WHERE id = ?"
     ).run(cart.id);
 
     const created = loadOrderWithItems(orderId, userId);
+
     if (!created) {
       throw new Error("Failed to load created order.");
     }
@@ -218,10 +287,15 @@ checkoutRouter.get("/orders", (req: Request, res: Response) => {
 
 checkoutRouter.get("/orders/:id", (req: Request, res: Response) => {
   const { id } = orderIdSchema.parse(req.params);
+
   const order = loadOrderWithItems(id, req.auth!.user.id);
 
   if (!order) {
-    throw new AppError(404, "ORDER_NOT_FOUND", `Order ${id} was not found.`);
+    throw new AppError(
+      404,
+      "ORDER_NOT_FOUND",
+      `Order ${id} was not found.`
+    );
   }
 
   res.status(200).json({
