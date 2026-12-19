@@ -1,0 +1,12 @@
+{
+  "contract_id": "verification-result",
+  "schema_version": "1.0.0-draft",
+  "status": "draft",
+  "owner": "nightmart-demo",
+  "allowed_check_statuses": ["PASS", "FAIL", "PENDING", "UNAVAILABLE"],
+  "allowed_final_statuses": ["VERIFIED_AWAITING_REVIEW", "ESCALATED"],
+  "required_checks": [
+    "build", "lint", "unit_api_tests", "original_failing_test",
+    "healthy_control", "regression_suite", "diff_guard", "sonarqube_gate"
+  ]
+}

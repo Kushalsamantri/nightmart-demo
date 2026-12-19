@@ -1,0 +1,13 @@
+{
+  "contract_id": "repair-task",
+  "schema_version": "1.0.0-draft",
+  "status": "draft",
+  "owner": "shared-omega-nightmart",
+  "required_fields": [
+    "incident_id", "attempt", "idempotency_key", "repository", "base_revision",
+    "failing_test_id", "reproduction_command", "control_result", "expected", "actual",
+    "request_ids", "allowed_paths", "forbidden_paths", "acceptance_criteria", "evidence_dir"
+  ],
+  "allowed_paths": ["backend/src/**", "frontend/src/**"],
+  "forbidden_paths": ["tests/**", "docs/contracts/**", "sonar-project.properties", ".github/**", "backend/src/config.ts", ".env", ".env.*"]
+}

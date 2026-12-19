@@ -33,3 +33,6 @@ logs/
 .idea/
 .DS_Store
 Thumbs.db
+
+# Night Shift runtime artifacts
+artifacts/

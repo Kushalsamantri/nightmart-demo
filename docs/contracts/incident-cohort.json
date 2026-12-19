@@ -1,0 +1,28 @@
+{
+  "contract_id": "incident-cohort",
+  "schema_version": "1.0.0-draft",
+  "status": "draft",
+  "owner": "shared-omega-nightmart",
+  "required_fields": [
+    "incident_id",
+    "defect_fixture_id",
+    "repository",
+    "base_revision",
+    "severity",
+    "target_cohort",
+    "control_cohort",
+    "detected_at"
+  ],
+  "allowed_projects": ["chromium", "firefox", "webkit", "mobile-chrome", "mobile-safari"],
+  "example": {
+    "incident_id": "INC-001",
+    "defect_fixture_id": "CHECKOUT-MOBILE-001",
+    "repository": "nightmart-demo",
+    "base_revision": "0000000000000000000000000000000000000000",
+    "severity": "high",
+    "target_cohort": { "project": "mobile-safari", "browser": "webkit", "device": "iPhone 14", "simulated": true },
+    "control_cohort": { "project": "chromium", "browser": "chromium", "device": "Desktop Chrome", "simulated": true },
+    "health_component": "checkout",
+    "detected_at": "2026-12-19T00:00:00.000Z"
+  }
+}

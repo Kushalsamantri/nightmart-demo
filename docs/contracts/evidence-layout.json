@@ -1,0 +1,16 @@
+{
+  "contract_id": "evidence-layout",
+  "schema_version": "1.0.0-draft",
+  "status": "draft",
+  "owner": "shared-omega-nightmart",
+  "root_dir": "artifacts",
+  "paths": {
+    "reproduction": "artifacts/<incident_id>/reproduction",
+    "reproduction_json": "artifacts/<incident_id>/reproduction/result.json",
+    "repair_attempt": "artifacts/<incident_id>/repair/attempt-<n>",
+    "repair_diff": "artifacts/<incident_id>/repair/attempt-<n>/candidate.patch",
+    "verification_attempt": "artifacts/<incident_id>/verification/attempt-<n>",
+    "verification_json": "artifacts/<incident_id>/verification/attempt-<n>/summary.json",
+    "checkpoint": "artifacts/checkpoints/<incident_id>.json"
+  }
+}

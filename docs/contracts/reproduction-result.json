@@ -1,0 +1,12 @@
+{
+  "contract_id": "reproduction-result",
+  "schema_version": "1.0.0-draft",
+  "status": "draft",
+  "owner": "nightmart-demo",
+  "required_fields": [
+    "incident_id", "test_id", "git_revision", "cohort", "control_cohort",
+    "expected", "actual", "reproduced", "control_result", "request_ids",
+    "console_errors", "failed_requests", "duration_ms", "retries", "evidence_refs", "timestamp"
+  ],
+  "allowed_control_results": ["passed", "failed", "skipped"]
+}

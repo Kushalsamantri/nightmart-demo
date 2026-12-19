@@ -1,0 +1,14 @@
+{
+  "contract_id": "omega-policy",
+  "schema_version": "1.0.0-draft",
+  "status": "draft",
+  "owner": "omega-nightshift-agent",
+  "retry": {
+    "max_repair_attempts": 2,
+    "max_reproduction_retries": 1,
+    "sonarqube_poll_interval_seconds": 15,
+    "sonarqube_max_wait_seconds": 300
+  },
+  "timeouts_seconds": { "reproduce": 300, "repair_worker": 600, "verify": 600 },
+  "idempotency": { "require_idempotency_key": true, "resume_from_checkpoint": true, "skip_completed_steps": true }
+}
