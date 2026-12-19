@@ -1,5 +1,6 @@
-﻿
-import { defineConfig, devices } from '@playwright/test';
+﻿import { defineConfig, devices } from '@playwright/test';
+
+const iPhone14 = devices['iPhone 14'];
 
 export default defineConfig({
   testDir: './tests/e2e',
@@ -40,7 +41,21 @@ export default defineConfig({
     },
     {
       name: 'mobile-safari',
-      use: { ...devices['iPhone 14'] },
+      use: { ...iPhone14 },
+    },
+    {
+      // Local Windows fallback: WebKit (webkit-2413) lacks nghttp3.dll on this host.
+      // Preserves exact iPhone 14 Safari UA/viewport/touch profile on Chromium.
+      name: 'mobile-safari-emulated',
+      use: {
+        userAgent: iPhone14.userAgent,
+        viewport: iPhone14.viewport,
+        screen: iPhone14.screen,
+        deviceScaleFactor: iPhone14.deviceScaleFactor,
+        isMobile: iPhone14.isMobile,
+        hasTouch: iPhone14.hasTouch,
+        browserName: 'chromium',
+      },
     },
   ],
 
