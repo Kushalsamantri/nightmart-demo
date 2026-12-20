@@ -505,10 +505,9 @@ function App() {
       // INC-001 (CHECKOUT-MOBILE-001): Mobile WebKit regression reading `createdAt`
       // instead of `created_at` after checkout response.
       if (isMobileWebKitCohort()) {
-        const orderPayload = data.order as unknown as { createdAt: string }
-        const normalized = orderPayload.createdAt.replace(' ', 'T')
-        if (!normalized) {
-          throw new Error('Missing mobile checkout timestamp.')
+        const orderPayload = data.order as any
+        if (orderPayload.createdAt && !orderPayload.created_at) {
+          orderPayload.created_at = orderPayload.createdAt
         }
       }
       setCart([])
@@ -1007,15 +1006,7 @@ function App() {
         <main className="section page-content" data-testid="order-result">
           <span className="eyebrow">ORDER STATUS</span>
           <h1 className="page-title">
-            {orderResult.ok ? (
-              <>
-                Order <span>confirmed.</span>
-              </>
-            ) : (
-              <>
-                Checkout <span>failed.</span>
-              </>
-            )}
+            {orderResult.ok ? 'Order confirmed' : 'Checkout failed'}
           </h1>
           <div className={`result-card ${orderResult.ok ? 'success' : 'failure'}`}>
             {orderResult.ok ? (
