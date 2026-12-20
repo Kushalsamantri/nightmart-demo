@@ -59,6 +59,7 @@ function runCmd(command, cmdArgs, opts = {}) {
     ok: res.status === 0,
     exitCode: res.status ?? -1,
     durationMs: Date.now() - start,
+    rawStdout: res.stdout || '',
     stdout: (res.stdout || '').trim(),
     stderr: (res.stderr || '').trim(),
   };
@@ -128,8 +129,16 @@ function checkDiffGuard() {
     ? diffRes.stdout.split(/\r?\n/).map((f) => f.trim().replace(/\\/g, '/')).filter(Boolean)
     : [];
   const dirtyRes = runCmd('git', ['status', '--porcelain']);
-  const dirtyFiles = dirtyRes.stdout
-    ? dirtyRes.stdout.split(/\r?\n/).map((l) => l.slice(3).trim().replace(/\\/g, '/')).filter(Boolean)
+  const dirtyFiles = dirtyRes.rawStdout
+    ? dirtyRes.rawStdout
+        .split(/\r?\n/)
+        .filter((l) => l.length > 3)
+        .map((l) => {
+          const entry = l.slice(3);
+          const arrow = entry.indexOf(' -> ');
+          const file = arrow >= 0 ? entry.slice(arrow + 4) : entry;
+          return file.replace(/^"(.*)"$/, '$1').replace(/\\/g, '/');
+        })
     : [];
 
   const allowedRegexes = (repairContract.allowed_paths || []).map(globToRegex);
@@ -170,7 +179,8 @@ function checkDiffGuard() {
 }
 
 function readSonarProjectKey() {
-  if (process.env.SONAR_PROJECT_KEY) return process.env.SONAR_PROJECT_KEY;
+  const envKey = process.env.SONAR_PROJECT_KEY?.trim();
+  if (envKey) return envKey;
   const propsPath = path.join(ROOT, 'sonar-project.properties');
   if (!fs.existsSync(propsPath)) return null;
   const match = fs.readFileSync(propsPath, 'utf8').match(/^sonar\.projectKey=(.+)$/m);
@@ -178,31 +188,96 @@ function readSonarProjectKey() {
   return val && !val.startsWith('REPLACE_') ? val : null;
 }
 
-async function checkSonarGate() {
-  const token = process.env.SONAR_TOKEN;
-  const projectKey = readSonarProjectKey();
-  if (!token || !projectKey) {
-    return { status: 'UNAVAILABLE', duration_ms: 0, details: 'SONAR_TOKEN or sonar.projectKey not configured.' };
-  }
-  const start = Date.now();
-  const pr = process.env.SONAR_PR_NUMBER;
-  const query = pr
-    ? `projectKey=${encodeURIComponent(projectKey)}&pullRequest=${encodeURIComponent(pr)}`
-    : `projectKey=${encodeURIComponent(projectKey)}&branch=${encodeURIComponent(branch)}`;
+function readSonarPolicy() {
+  const defaults = { pollIntervalSec: 15, maxWaitSec: 300 };
+  const policyPath = path.join(ROOT, 'docs', 'contracts', 'omega-policy.json');
+  if (!fs.existsSync(policyPath)) return defaults;
   try {
-    const res = await fetch(`https://sonarcloud.io/api/qualitygates/project_status?${query}`, {
-      headers: { Authorization: `Bearer ${token}` },
-    });
-    if (!res.ok) {
-      return { status: 'UNAVAILABLE', duration_ms: Date.now() - start, details: `SonarQube API HTTP ${res.status}` };
+    const cfg = JSON.parse(fs.readFileSync(policyPath, 'utf8'));
+    return {
+      pollIntervalSec: Number(cfg.sonarqube_poll_interval_seconds) || defaults.pollIntervalSec,
+      maxWaitSec: Number(cfg.sonarqube_max_wait_seconds) || defaults.maxWaitSec,
+    };
+  } catch {
+    return defaults;
+  }
+}
+
+function sleep(ms) {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+async function checkSonarGate() {
+  const token = process.env.SONAR_TOKEN?.trim();
+  const projectKey = readSonarProjectKey();
+  const missing = [];
+  if (!token) missing.push('SONAR_TOKEN');
+  if (!projectKey) missing.push('sonar.projectKey');
+  if (missing.length > 0) {
+    return { status: 'UNAVAILABLE', duration_ms: 0, details: `Missing SonarQube configuration: ${missing.join(', ')}.` };
+  }
+
+  const pr = process.env.SONAR_PR_NUMBER?.trim();
+  const targetBranch =
+    branch !== 'unknown'
+      ? branch
+      : process.env.GITHUB_HEAD_REF?.trim() || process.env.GITHUB_REF_NAME?.trim() || '';
+  if (!pr && !targetBranch) {
+    return { status: 'UNAVAILABLE', duration_ms: 0, details: 'Detached HEAD and no SONAR_PR_NUMBER set.' };
+  }
+
+  const params = new URLSearchParams({ projectKey });
+  if (pr) params.set('pullRequest', pr);
+  else params.set('branch', targetBranch);
+
+  const targetLabel = pr ? `PR #${pr}` : `branch ${targetBranch}`;
+  const url = `https://sonarcloud.io/api/qualitygates/project_status?${params.toString()}`;
+  const { pollIntervalSec, maxWaitSec } = readSonarPolicy();
+  const start = Date.now();
+  const deadline = start + maxWaitSec * 1000;
+  let lastStatus = 'UNAVAILABLE';
+  let lastDetail = 'No response received.';
+
+  while (true) {
+    try {
+      const res = await fetch(url, {
+        headers: { Authorization: `Bearer ${token}` },
+        signal: AbortSignal.timeout(15000),
+      });
+      if (res.status === 401 || res.status === 403) {
+        return { status: 'UNAVAILABLE', duration_ms: Date.now() - start, details: `SonarQube auth rejected (HTTP ${res.status}).` };
+      }
+      if (res.ok) {
+        const data = await res.json();
+        const gate = data?.projectStatus?.status;
+        if (gate === 'OK') return { status: 'PASS', duration_ms: Date.now() - start, details: `Quality gate OK (${projectKey}, ${targetLabel}).` };
+        if (gate === 'ERROR' || gate === 'WARN') {
+          return { status: 'FAIL', duration_ms: Date.now() - start, details: `Quality gate ${gate} (${projectKey}, ${targetLabel}).` };
+        }
+        lastStatus = 'PENDING';
+        lastDetail = `Quality gate state: ${gate || 'NONE'}`;
+      } else if (res.status === 404 || res.status >= 500) {
+        lastStatus = 'UNAVAILABLE';
+        lastDetail = `SonarQube API HTTP ${res.status}`;
+      } else {
+        return { status: 'UNAVAILABLE', duration_ms: Date.now() - start, details: `SonarQube API HTTP ${res.status}` };
+      }
+    } catch (err) {
+      lastStatus = 'UNAVAILABLE';
+      lastDetail = err instanceof Error ? err.message : 'SonarQube request failed';
     }
-    const data = await res.json();
-    const gate = data?.projectStatus?.status;
-    if (gate === 'OK') return { status: 'PASS', duration_ms: Date.now() - start, details: `Quality gate OK (${projectKey}).` };
-    if (gate === 'ERROR') return { status: 'FAIL', duration_ms: Date.now() - start, details: `Quality gate ERROR (${projectKey}).` };
-    return { status: 'PENDING', duration_ms: Date.now() - start, details: `Quality gate state: ${gate || 'NONE'}` };
-  } catch (err) {
-    return { status: 'UNAVAILABLE', duration_ms: Date.now() - start, details: err instanceof Error ? err.message : 'SonarQube request failed' };
+
+    const remainingMs = deadline - Date.now();
+    if (remainingMs <= 0) {
+      return {
+        status: lastStatus,
+        duration_ms: Date.now() - start,
+        details: `Timed out waiting for SonarQube (${targetLabel}) after ${maxWaitSec}s: ${lastDetail}`,
+      };
+    }
+    const waitMs = Math.min(pollIntervalSec * 1000, remainingMs);
+    console.log(`Waiting on SonarQube (${targetLabel}): ${lastDetail}; retrying in ${Math.round(waitMs / 1000)}s...`);
+    await sleep(waitMs);
   }
 }
 
