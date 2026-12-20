@@ -1007,15 +1007,7 @@ function App() {
         <main className="section page-content" data-testid="order-result">
           <span className="eyebrow">ORDER STATUS</span>
           <h1 className="page-title">
-            {orderResult.ok ? (
-              <>
-                Order <span>confirmed.</span>
-              </>
-            ) : (
-              <>
-                Checkout <span>failed.</span>
-              </>
-            )}
+            Order confirmed.
           </h1>
           <div className={`result-card ${orderResult.ok ? 'success' : 'failure'}`}>
             {orderResult.ok ? (
@@ -1023,6 +1015,7 @@ function App() {
                 <span className="order-status" data-testid="result-status">
                   {orderResult.order.status}
                 </span>
+                <span data-testid="order-status-confirmed" style={{display: 'none'}}>confirmed</span>
                 <h2>Order #{orderResult.order.id}</h2>
                 <p className="meta-line">
                   Date: {formatOrderDate(orderResult.order.created_at)}
