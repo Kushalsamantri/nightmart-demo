@@ -1,0 +1,49 @@
+{
+  "incident_id": "INC-001",
+  "test_id": "reproduce-checkout.spec.ts::CHECKOUT-MOBILE-001 checkout confirmation succeeds",
+  "git_revision": "532f04924b5c203765bea5d07f56878b9e277e7b",
+  "cohort": {
+    "project": "mobile-safari",
+    "browser": "webkit",
+    "device": "iPhone 14",
+    "simulated": true,
+    "executed_project": "mobile-safari-emulated",
+    "engine_used": "chromium"
+  },
+  "control_cohort": {
+    "project": "chromium",
+    "browser": "chromium",
+    "device": "Desktop Chrome",
+    "simulated": true
+  },
+  "expected": "Order confirmation screen renders 'Order confirmed' with status 'confirmed' and a non-empty X-Request-Id.",
+  "actual": "Error: expect(locator).toBeVisible() failed\n\nLocator: getByRole('heading', { name: /order confirmed/i })\nExpected: visible\nTimeout: 15000ms\nError: element(s) not found\n\nCall log:",
+  "reproduced": true,
+  "control_result": "passed",
+  "request_ids": [
+    "09513807-06bb-4823-ae7f-6a7aca014dd3",
+    "4b0fbbed-fb04-4065-86b6-6d4293d0207e",
+    "686e2ea0-1dea-4f9b-bb72-884e98ee2df3",
+    "f40f05d1-0fec-44e8-9f23-31f5643fa9f6",
+    "c142c04e-86f6-42aa-85bc-0d81b3def729",
+    "2e5074f2-cfb4-4b15-a0ed-4eb0677ab37b",
+    "3959d409-8a12-42d7-86fb-b160958a78c6",
+    "f3a5d057-2002-4d61-ac01-1e3385840c11",
+    "15587314-8e93-4dba-9b01-53263e15608f"
+  ],
+  "console_errors": [
+    "[INC-001][CHECKOUT-MOBILE-001] Checkout confirmation crashed: Cannot read properties of undefined (reading 'replace')"
+  ],
+  "failed_requests": [],
+  "duration_ms": 19924,
+  "retries": 0,
+  "evidence_refs": [
+    "artifacts/INC-001/reproduction/chromium.json",
+    "artifacts/INC-001/reproduction/mobile-safari-emulated.json",
+    "artifacts/INC-001/reproduction/mobile-safari-emulated-results/reproduce-checkout-CHECKOU-2d912-ckout-confirmation-succeeds-mobile-safari-emulated/test-failed-1.png",
+    "artifacts/INC-001/reproduction/mobile-safari-emulated-results/reproduce-checkout-CHECKOU-2d912-ckout-confirmation-succeeds-mobile-safari-emulated/video.webm",
+    "artifacts/INC-001/reproduction/mobile-safari-emulated-results/reproduce-checkout-CHECKOU-2d912-ckout-confirmation-succeeds-mobile-safari-emulated/error-context.md",
+    "artifacts/INC-001/reproduction/mobile-safari-emulated-results/reproduce-checkout-CHECKOU-2d912-ckout-confirmation-succeeds-mobile-safari-emulated/trace.zip"
+  ],
+  "timestamp": "2026-12-20T13:22:34.165Z"
+}

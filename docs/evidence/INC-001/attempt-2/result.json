@@ -1,0 +1,18 @@
+{
+  "incident_id": "INC-001",
+  "attempt": 2,
+  "idempotency_key": "INC-001-attempt-2-532f049",
+  "branch": "repair/INC-001-attempt-2",
+  "worktree": "D:\\nightmart-worktrees\\INC-001-attempt-2",
+  "base_revision": "532f04924b5c203765bea5d07f56878b9e277e7b",
+  "candidate_revision": "d27752d6e40465485876a85e95aadc0a28fa8c3b",
+  "status": "CANDIDATE_READY",
+  "tirion_exit_code": 0,
+  "changed_files": [
+    "frontend/src/App.tsx"
+  ],
+  "violations": [],
+  "patch_ref": "artifacts/INC-001/repair/attempt-2/candidate.patch",
+  "log_ref": "artifacts/INC-001/repair/attempt-2/tirion.log",
+  "timestamp": "2026-12-20T13:25:03.863Z"
+}

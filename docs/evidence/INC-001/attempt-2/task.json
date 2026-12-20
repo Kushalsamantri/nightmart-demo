@@ -1,0 +1,42 @@
+{
+    "incident_id":  "INC-001",
+    "attempt":  2,
+    "idempotency_key":  "INC-001-attempt-2-532f049",
+    "repository":  "nightmart-demo",
+    "base_revision":  "532f04924b5c203765bea5d07f56878b9e277e7b",
+    "failing_test_id":  "reproduce-checkout.spec.ts::CHECKOUT-MOBILE-001 checkout confirmation succeeds",
+    "reproduction_command":  "node scripts/reproduce.mjs --incident-id INC-001",
+    "control_result":  "passed",
+    "expected":  "Order confirmation screen renders \u0027Order confirmed\u0027 with status \u0027confirmed\u0027 and a non-empty X-Request-Id.",
+    "actual":  "Error: expect(locator).toBeVisible() failed\n\nLocator: getByRole(\u0027heading\u0027, { name: /order confirmed/i })\nExpected: visible\nTimeout: 15000ms\nError: element(s) not found\n\nCall log:",
+    "request_ids":  [
+                        "09513807-06bb-4823-ae7f-6a7aca014dd3",
+                        "4b0fbbed-fb04-4065-86b6-6d4293d0207e",
+                        "686e2ea0-1dea-4f9b-bb72-884e98ee2df3",
+                        "f40f05d1-0fec-44e8-9f23-31f5643fa9f6",
+                        "c142c04e-86f6-42aa-85bc-0d81b3def729",
+                        "2e5074f2-cfb4-4b15-a0ed-4eb0677ab37b",
+                        "3959d409-8a12-42d7-86fb-b160958a78c6",
+                        "f3a5d057-2002-4d61-ac01-1e3385840c11",
+                        "15587314-8e93-4dba-9b01-53263e15608f"
+                    ],
+    "allowed_paths":  [
+                          "backend/src/**",
+                          "frontend/src/**"
+                      ],
+    "forbidden_paths":  [
+                            "tests/**",
+                            "docs/contracts/**",
+                            "sonar-project.properties",
+                            ".github/**",
+                            "backend/src/config.ts",
+                            ".env",
+                            ".env.*"
+                        ],
+    "acceptance_criteria":  [
+                                "Order confirmation renders \u0027Order confirmed\u0027 with status \u0027confirmed\u0027 on mobile-safari-emulated and chromium.",
+                                "Keep 403/503 checkout.ts simulation guards untouched.",
+                                "Modify only allowed_paths."
+                            ],
+    "evidence_dir":  "artifacts/INC-001/repair/attempt-2"
+}

@@ -1,0 +1,66 @@
+{
+  "incident_id": "INC-001",
+  "attempt": 2,
+  "branch": "repair/INC-001-attempt-2",
+  "base_revision": "532f04924b5c203765bea5d07f56878b9e277e7b",
+  "candidate_revision": "d27752d6e40465485876a85e95aadc0a28fa8c3b",
+  "verification_workspace": "current_clean_head",
+  "local_checks_status": "FAIL",
+  "sonarqube_merge_gate_clear": false,
+  "final_status": "ESCALATED",
+  "checks": {
+    "build": {
+      "status": "PASS",
+      "duration_ms": 6120,
+      "details": "Backend and frontend builds succeeded."
+    },
+    "lint": {
+      "status": "PASS",
+      "duration_ms": 1298,
+      "details": "oxlint passed with 0 errors."
+    },
+    "unit_api_tests": {
+      "status": "PASS",
+      "duration_ms": 3149,
+      "details": "Vitest suite passed."
+    },
+    "original_failing_test": {
+      "status": "FAIL",
+      "duration_ms": 26659,
+      "project": "mobile-safari-emulated",
+      "details": "Playwright project 'mobile-safari-emulated' failed (exit 1)."
+    },
+    "healthy_control": {
+      "status": "PASS",
+      "duration_ms": 9459,
+      "project": "chromium",
+      "details": "Playwright project 'chromium' passed."
+    },
+    "regression_suite": {
+      "status": "PASS",
+      "duration_ms": 13757,
+      "project": "mobile-chrome",
+      "details": "Playwright project 'mobile-chrome' passed."
+    },
+    "diff_guard": {
+      "status": "PASS",
+      "duration_ms": 141,
+      "changed_files": [
+        "frontend/src/App.tsx"
+      ],
+      "details": "All 1 changed file(s) strictly allowed."
+    },
+    "sonarqube_gate": {
+      "status": "UNAVAILABLE",
+      "duration_ms": 0,
+      "details": "SONAR_TOKEN or sonar.projectKey not configured."
+    }
+  },
+  "evidence_refs": [
+    "artifacts/INC-001/verification/attempt-2/mobile-safari-emulated.json",
+    "artifacts/INC-001/verification/attempt-2/chromium.json",
+    "artifacts/INC-001/verification/attempt-2/mobile-chrome.json",
+    "artifacts/INC-001/repair/attempt-2/candidate.patch"
+  ],
+  "timestamp": "2026-12-20T13:26:04.954Z"
+}
