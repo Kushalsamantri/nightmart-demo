@@ -1,0 +1,28 @@
+{
+    "incident_id":  "INC-001",
+    "defect_fixture_id":  "CHECKOUT-MOBILE-001",
+    "repository":  "nightmart-demo",
+    "base_revision":  "3abf82dd71326dc486589246fc11e33442c66e43",
+    "defect_branch":  "incident/INC-001-webkit-checkout",
+    "repair_branch_pattern":  "repair/INC-001-attempt-\u003cn\u003e",
+    "severity":  "high",
+    "health_component":  "checkout",
+    "target_cohort":  {
+                          "project":  "mobile-safari",
+                          "browser":  "webkit",
+                          "device":  "iPhone 14",
+                          "simulated":  true
+                      },
+    "control_cohort":  {
+                           "project":  "chromium",
+                           "browser":  "chromium",
+                           "device":  "Desktop Chrome",
+                           "simulated":  true
+                       },
+    "symptom":  "On mobile-safari, POST /api/checkout returns 201 and creates the order, then the frontend crashes with TypeError reading undefined createdAt (instead of created_at), logs [INC-001][CHECKOUT-MOBILE-001], and renders Checkout failed instead of Order confirmed.",
+    "evidence_dir":  "artifacts/INC-001/reproduction",
+    "security_guardrails_modified":  false,
+    "detected_at":  "2026-12-19T18:05:22.738Z",
+    "local_reproduction_project":  "mobile-safari-emulated",
+    "host_notes":  "Windows host lacks nghttp3.dll for Playwright webkit-2413 (exitCode 3236495362). Local reproduction uses mobile-safari-emulated (Chromium engine + iPhone 14 Safari UA/viewport/touch). mobile-safari (WebKit) remains configured for Linux CI."
+}
