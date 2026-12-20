@@ -1,0 +1,83 @@
+name: NightMart CI
+
+on:
+  push:
+    branches: [main, 'incident/**', 'repair/**']
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    env:
+      SESSION_SECRET: ${{ secrets.SESSION_SECRET || 'ci-ephemeral-session-secret-at-least-32-chars' }}
+      CHECKOUT_SIMULATION_TOKEN: ${{ secrets.CHECKOUT_SIMULATION_TOKEN || 'ci-ephemeral-sim-token-2026' }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22.18.0'
+
+      - name: Install dependencies
+        run: npm run install:all
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Build backend and frontend
+        run: npm run build
+
+      - name: Unit and API integration tests
+        run: npm run test:unit
+
+      - name: Install Playwright browsers (includes real WebKit on Linux)
+        run: npx playwright install --with-deps chromium firefox webkit
+
+      - name: Reset E2E DB and run Playwright
+        run: |
+          npm run reset:e2e
+          npx playwright test --project=chromium --project=firefox --project=webkit --project=mobile-chrome --project=mobile-safari
+
+      - name: Check SonarQube config
+        id: sonar_cfg
+        env:
+          HAS_TOKEN: ${{ secrets.SONAR_TOKEN != '' }}
+          HAS_KEY: ${{ vars.SONAR_PROJECT_KEY != '' }}
+          HAS_ORG: ${{ vars.SONAR_ORGANIZATION != '' }}
+        run: |
+          if [ "$HAS_TOKEN" = "true" ] && [ "$HAS_KEY" = "true" ] && [ "$HAS_ORG" = "true" ]; then
+            echo "enabled=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "enabled=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: SonarQube Cloud Scan
+        if: steps.sonar_cfg.outputs.enabled == 'true'
+        uses: SonarSource/sonarqube-scan-action@v5
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+        with:
+          args: >
+            -Dsonar.projectKey=${{ vars.SONAR_PROJECT_KEY }}
+            -Dsonar.organization=${{ vars.SONAR_ORGANIZATION }}
+            -Dsonar.qualitygate.wait=true
+
+      - name: Upload test reports and artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: nightmart-ci-evidence
+          path: |
+            playwright-report/
+            test-results/
+            coverage/
+            artifacts/
+          retention-days: 7

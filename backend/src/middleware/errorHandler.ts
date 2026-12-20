@@ -7,12 +7,7 @@ export class AppError extends Error {
   public readonly code: string;
   public readonly details?: unknown;
 
-  constructor(
-    statusCode: number,
-    code: string,
-    message: string,
-    details?: unknown
-  ) {
+  constructor(statusCode: number, code: string, message: string, details?: unknown) {
     super(message);
     this.name = "AppError";
     this.statusCode = statusCode;
@@ -21,11 +16,7 @@ export class AppError extends Error {
   }
 }
 
-export function notFoundHandler(
-  req: Request,
-  res: Response,
-  _next: NextFunction
-): void {
+export function notFoundHandler(req: Request, res: Response, _next: NextFunction): void {
   res.status(404).json({
     error: {
       code: "NOT_FOUND",
@@ -35,17 +26,15 @@ export function notFoundHandler(
   });
 }
 
-export function errorHandler(
-  err: unknown,
-  req: Request,
-  res: Response,
-  _next: NextFunction
-): void {
-  if (res.headersSent) {
-    return;
-  }
+export function errorHandler(err: unknown, req: Request, res: Response, _next: NextFunction): void {
+  if (res.headersSent) return;
 
-  if (err instanceof SyntaxError && (err as any).status === 400 && 'body' in err) {
+  if (
+    err instanceof SyntaxError &&
+    "status" in err &&
+    (err as { status?: number }).status === 400 &&
+    "body" in err
+  ) {
     res.status(400).json({
       error: {
         code: "INVALID_JSON",
@@ -77,7 +66,6 @@ export function errorHandler(
       },
       requestId: req.requestId
     });
-
     return;
   }
 
@@ -95,20 +83,14 @@ export function errorHandler(
       error: {
         code: err.code,
         message: err.message,
-        ...(err.details !== undefined
-          ? { details: err.details }
-          : {})
+        ...(err.details !== undefined ? { details: err.details } : {})
       },
       requestId: req.requestId
     });
-
     return;
   }
 
-  const message =
-    err instanceof Error
-      ? err.message
-      : "Unexpected internal server error";
+  const message = err instanceof Error ? err.message : "Unexpected internal server error";
 
   logger.error("http.request.unhandled_error", {
     requestId: req.requestId,

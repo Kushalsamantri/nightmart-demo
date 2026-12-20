@@ -32,12 +32,11 @@ function createSession(userId: number): { token: string; expiresAt: string } {
   const sessionIdHash = hashSessionToken(token);
   const expiresAt = new Date(Date.now() + SESSION_DURATION_MS).toISOString();
 
-  db.prepare(
-    `
-    INSERT INTO sessions (id, user_id, expires_at)
-    VALUES (?, ?, ?)
-    `
-  ).run(sessionIdHash, userId, expiresAt);
+  db.prepare("INSERT INTO sessions (id, user_id, expires_at) VALUES (?, ?, ?)").run(
+    sessionIdHash,
+    userId,
+    expiresAt
+  );
 
   return { token, expiresAt };
 }
@@ -46,25 +45,29 @@ authRouter.post("/register", (req: Request, res: Response) => {
   const input = registerSchema.parse(req.body);
 
   const registerTx = db.transaction(() => {
-    const existing = db
-      .prepare("SELECT id FROM users WHERE email = ?")
-      .get(input.email) as { id: number } | undefined;
-
-    if (existing) {
-      throw new AppError(409, "EMAIL_EXISTS", "An account with this email already exists.");
-    }
-
     const passwordHash = hashPassword(input.password);
-    const info = db
-      .prepare(
-        `
-        INSERT INTO users (name, email, password_hash, role)
-        VALUES (?, ?, ?, 'customer')
-        `
-      )
-      .run(input.name, input.email, passwordHash);
-
-    const userId = Number(info.lastInsertRowid);
+    let userId: number;
+    try {
+      const info = db
+        .prepare(
+          `
+          INSERT INTO users (name, email, password_hash, role)
+          VALUES (?, ?, ?, 'customer')
+          `
+        )
+        .run(input.name, input.email, passwordHash);
+      userId = Number(info.lastInsertRowid);
+    } catch (err) {
+      if (
+        err &&
+        typeof err === "object" &&
+        "code" in err &&
+        (err as { code?: string }).code === "SQLITE_CONSTRAINT_UNIQUE"
+      ) {
+        throw new AppError(409, "EMAIL_EXISTS", "An account with this email already exists.");
+      }
+      throw err;
+    }
 
     db.prepare("INSERT INTO carts (user_id) VALUES (?)").run(userId);
 
@@ -139,9 +142,7 @@ authRouter.post("/login", (req: Request, res: Response) => {
 });
 
 authRouter.post("/logout", requireAuth, (req: Request, res: Response) => {
-  const sessionIdHash = req.auth!.sessionIdHash;
-
-  db.prepare("DELETE FROM sessions WHERE id = ?").run(sessionIdHash);
+  db.prepare("DELETE FROM sessions WHERE id = ?").run(req.auth!.sessionIdHash);
 
   logger.info("auth.user.logged_out", {
     requestId: req.requestId,
