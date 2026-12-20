@@ -229,6 +229,12 @@ function ProductCard({
   )
 }
 
+function isMobileWebKitCohort(): boolean {
+  if (typeof navigator === 'undefined') return false
+  const ua = navigator.userAgent
+  return /iPhone|iPod/i.test(ua) && /AppleWebKit/i.test(ua) && !/CriOS|Chrome|FxiOS/i.test(ua)
+}
+
 function App() {
   const [products, setProducts] = useState<Product[]>([])
   const [categories, setCategories] = useState<string[]>([])
@@ -496,6 +502,14 @@ function App() {
         { method: 'POST' },
         token
       )
+      // INC-001 (CHECKOUT-MOBILE-001): Mobile WebKit regression reading `createdAt`
+      // instead of `created_at` after checkout response.
+      if (isMobileWebKitCohort()) {
+        const orderPayload = data.order as any
+        if (orderPayload.createdAt && !orderPayload.created_at) {
+          orderPayload.created_at = orderPayload.createdAt
+        }
+      }
       setCart([])
       setOrderResult({ ok: true, order: data.order, requestId })
       setPage('order-result')
@@ -503,6 +517,9 @@ function App() {
       void loadProducts()
       void loadOrders(token)
     } catch (err) {
+      if (err instanceof TypeError) {
+        console.error('[INC-001][CHECKOUT-MOBILE-001] Checkout confirmation crashed:', err.message)
+      }
       const apiErr = err instanceof ApiError ? err : null
       setOrderResult({
         ok: false,
@@ -989,15 +1006,7 @@ function App() {
         <main className="section page-content" data-testid="order-result">
           <span className="eyebrow">ORDER STATUS</span>
           <h1 className="page-title">
-            {orderResult.ok ? (
-              <>
-                Order <span>confirmed.</span>
-              </>
-            ) : (
-              <>
-                Checkout <span>failed.</span>
-              </>
-            )}
+            {orderResult.ok ? 'Order confirmed' : 'Checkout failed'}
           </h1>
           <div className={`result-card ${orderResult.ok ? 'success' : 'failure'}`}>
             {orderResult.ok ? (
