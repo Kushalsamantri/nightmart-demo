@@ -1009,11 +1009,11 @@ function App() {
           <h1 className="page-title">
             {orderResult.ok ? (
               <>
-                Order <span>confirmed.</span>
+                Order confirmed.
               </>
             ) : (
               <>
-                Checkout <span>failed.</span>
+                Checkout failed.
               </>
             )}
           </h1>
