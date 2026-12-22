@@ -229,6 +229,12 @@ function ProductCard({
   )
 }
 
+function isMobileWebKitCohort(): boolean {
+  if (typeof navigator === 'undefined') return false
+  const ua = navigator.userAgent
+  return /iPhone|iPod/i.test(ua) && /AppleWebKit/i.test(ua) && !/CriOS|Chrome|FxiOS/i.test(ua)
+}
+
 function App() {
   const [products, setProducts] = useState<Product[]>([])
   const [categories, setCategories] = useState<string[]>([])
@@ -496,6 +502,15 @@ function App() {
         { method: 'POST' },
         token
       )
+      // INC-001 (CHECKOUT-MOBILE-001): Mobile WebKit regression reading `createdAt`
+      // instead of `created_at` after checkout response.
+      if (isMobileWebKitCohort()) {
+        const orderPayload = data.order as unknown as { createdAt: string }
+        const normalized = orderPayload.createdAt.replace(' ', 'T')
+        if (!normalized) {
+          throw new Error('Missing mobile checkout timestamp.')
+        }
+      }
       setCart([])
       setOrderResult({ ok: true, order: data.order, requestId })
       setPage('order-result')
@@ -503,6 +518,9 @@ function App() {
       void loadProducts()
       void loadOrders(token)
     } catch (err) {
+      if (err instanceof TypeError) {
+        console.error('[INC-001][CHECKOUT-MOBILE-001] Checkout confirmation crashed:', err.message)
+      }
       const apiErr = err instanceof ApiError ? err : null
       setOrderResult({
         ok: false,
@@ -991,11 +1009,11 @@ function App() {
           <h1 className="page-title">
             {orderResult.ok ? (
               <>
-                Order <span>confirmed.</span>
+                Order confirmed.
               </>
             ) : (
               <>
-                Checkout <span>failed.</span>
+                Checkout failed.
               </>
             )}
           </h1>
